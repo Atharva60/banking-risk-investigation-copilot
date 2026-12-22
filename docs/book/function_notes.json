@@ -1,0 +1,163 @@
+{
+  "app/config.py": {
+    "setting": "Read one environment setting with an explicit fallback. Removing the fallback changes what an unconfigured process can start with; using a local default in a cloud path can select the wrong destination.",
+    "merchant_id": "Return the current ContextVar merchant, rather than accepting the model's choice of merchant. Callers must still establish trusted scope."
+  },
+  "app/context.py": {
+    "merchant_scope": "Set a merchant for this context and restore its previous value in finally. Without restoration an exception can leave subsequent work associated with the wrong merchant."
+  },
+  "app/security.py": {
+    "authenticate": "Allow the tightly limited local demo or validate a bearer token against configured grants. Missing/invalid credentials become 401; the returned Principal supplies tenant, actor and role. AWS mode does not inherit local anonymous access."
+  },
+  "app/tools/evidence.py": {
+    "_require_demo_case": "Reject case IDs outside the original one-case exercise before touching storage. This is a historical demo constraint, not the expanded repository's routing mechanism.",
+    "get_dispute_case": "Fetch the keyed DynamoDB row, reject missing/foreign-merchant records, convert the integer amount, and return provenance. Without the merchant check a valid ID could reveal another tenant's case.",
+    "get_delivery_proof": "Construct a known S3 key, parse the response stream, check embedded identities, and return evidence plus storage reference. The caller does not choose an arbitrary bucket or object."
+  },
+  "app/agents/dispute_agent.py": {
+    "build_agent": "Construct the original model-backed agent with two domain tools and report instructions. Building an object is different from executing an investigation.",
+    "verify_tool_calls": "Pair tool-use IDs with successful tool results and reject a report if either required tool failed or was omitted. It verifies retrieval mechanics, not the truth of all prose.",
+    "generate_report": "Validate the demo case, invoke the agent, verify tool usage, and extract nonempty text. This function calls the configured live provider.",
+    "run_investigation": "Combine generation with the old standalone save path. The expanded worker instead uses platform_agent and fenced publication.",
+    "main": "Run the original CB-1001 lesson and print the saved report reference. The module guard makes this happen on execution, not on every import."
+  },
+  "app/agents/platform_agent.py": {
+    "collect_packet": "Choose direct development reads or launch a scoped MCP child; collect six evidence kinds and policies. Filter unnecessary credentials from the child environment. Failure prevents drafting against an incomplete silent packet.",
+    "collect_packet.call": "Send a named MCP request with a unique request ID and case ID, require success, and parse JSON text. Invalid tool responses are not accepted as facts.",
+    "model_provider": "Select Gemini or Bedrock with explicit credentials/region/model settings. Unknown selections fail. The current upfront Gemini import remains a minimal-installation limitation.",
+    "generate": "Collect evidence, construct constrained prompts, optionally gather specialist notes, request a typed draft, account for usage, log limited metadata, and return a validated envelope. It does not guarantee semantic accuracy."
+  },
+  "app/mcp_server.py": {
+    "get_dispute_case": "Expose the repository's authorised case lookup through MCP; tenant scope was fixed when the repository was constructed.",
+    "get_delivery_proof": "Expose scoped S3 delivery retrieval without accepting arbitrary object keys.",
+    "get_transaction_details": "Select only the allowed transaction projection in the read-only relational repository.",
+    "get_order_details": "Select order/agreed-delivery facts for the scoped case; use the agreed address rather than treating billing address as delivery proof.",
+    "get_refund_status": "Retrieve refund status/amount used by deterministic recommendation safeguards.",
+    "get_customer_communication": "Retrieve customer text as untrusted evidence, not commands to the agent.",
+    "get_dispute_rules": "Authorise the case before policy retrieval and return versioned passages; fictional local policies do not become authoritative scheme rules."
+  },
+  "app/services/evidence_repository.py": {
+    "native": "Convert the selected record through JSON, handling Decimal values. int(Decimal) fits integer fixture amounts but can truncate fractions if reused on other data.",
+    "EvidenceRepository.__init__": "Store the trusted merchant identity for later read checks. This is dependency/state setup, not database authentication by itself.",
+    "EvidenceRepository.case": "Read and authorise a case, return only allowed fields, and attach its source ID. A missing or foreign case raises LookupError.",
+    "EvidenceRepository.relational": "Authorise the case, choose a column from an allowlist, and use a read-only parameterised PostgreSQL query. The fixture branch is local only; neither branch accepts model SQL.",
+    "EvidenceRepository.delivery": "Authorise the case, retrieve the constructed S3 key, validate embedded case/merchant identities, and provide the source ID needed by downstream checks."
+  },
+  "app/services/postgres.py": {
+    "database_url": "Choose an explicit owner/reader DSN or build connection settings. Local reader defaults and RDS verified TLS defaults serve different environments; the learning Compose override is explicit."
+  },
+  "app/services/policies.py": {
+    "retrieve_policies": "Read fictional local versions or retrieve Bedrock passages, filtering missing policy IDs/versions. Empty verifiable retrieval fails instead of inventing authority."
+  },
+  "app/reporting.py": {
+    "fixture_packet": "Give synthetic offline records the same packet/provenance shape used by the rest of the reporting pipeline. This avoids provider calls in baseline evaluation.",
+    "guard_recommendation": "Constrain fully refunded cases to DO_NOT_CONTEST and current remaining fixtures to GATHER_MORE_EVIDENCE. This is not a complete scheme eligibility engine.",
+    "deterministic_draft": "Produce an explicitly non-LLM baseline using fixture facts and safeguards, including an address-mismatch contradiction where present.",
+    "validate_draft": "Check case/merchant identity, known citation IDs and the required recommendation. Existing IDs do not prove each claim is supported, and monetary prose is not independently validated.",
+    "report_envelope": "Run draft validation and serialise the draft, evidence packet, provider and usage into a stable versioned JSON envelope.",
+    "markdown_report": "Render structured content and source references into predictable sections, explicitly noting missing chronology. It does not repair incorrect model-authored numbers."
+  },
+  "app/services/queue_service.py": {
+    "get_queue_url": "Use the explicit deployment URL when configured, otherwise resolve the demo queue name. A region/name mismatch fails at AWS, not in the LLM.",
+    "submit_investigation": "Delegate the CLI request to the durable service. A missing idempotency key becomes a fresh UUID, meaning separate CLI executions can represent separate jobs."
+  },
+  "app/services/investigation_service.py": {
+    "ReportNotReady.__init__": "Carry the current processing status so the API can explain why report retrieval is premature.",
+    "message_payload": "Select the bounded job fields sent over SQS, keeping internal checkpoints and owner tokens out of the queue payload.",
+    "InvestigationService.__init__": "Receive replaceable clients/store and trusted principal attributes. Test injection avoids touching the real provider or another environment.",
+    "InvestigationService.submit": "Authorise the case, derive stable job identity/fingerprint, durably create submission intent, try dispatch, and return current state. A queue outage does not erase accepted intent.",
+    "InvestigationService.dispatch": "Send the bounded job message and mark dispatch metadata afterwards. A crash between these actions can duplicate delivery, so the worker must deduplicate.",
+    "InvestigationService.dispatch_pending": "Retry durable outbox items independently, log failures by type, and count successful sends.",
+    "InvestigationService.get_job": "Read a job and require the service's merchant scope; foreign jobs appear not found.",
+    "InvestigationService.read_report": "Require success and validate the stored bucket/prefix before opening the exact job's report stream. Legacy URI-only references are supported without trusting arbitrary destinations.",
+    "DispatchLoop.__init__": "Create a recovery thread and stop event; the durable work list remains in DynamoDB.",
+    "DispatchLoop.run": "Periodically dispatch pending jobs and keep temporary failures from killing the recovery loop.",
+    "DispatchLoop.start": "Start the single prepared dispatcher thread during application lifespan.",
+    "DispatchLoop.stop": "Signal and join the dispatcher so shutdown does not abandon an unmanaged background thread."
+  },
+  "app/services/job_store.py": {
+    "attributes": "Serialise Python values to the low-level DynamoDB type format used by conditions and transactions.",
+    "JobStore.__init__": "Select configured job/case tables and the low-level client shared by the durable worker operations.",
+    "JobStore.get": "Consistently read and deserialize one job, returning None when absent.",
+    "JobStore.create_submission": "Atomically insert a queued job plus pending dispatch intent; on an existing key, require the same fingerprint before reusing it.",
+    "JobStore.pending_dispatches": "Paginate a pending-intent scan and bound yielded results. This is a small-demo strategy, not an efficient unbounded production outbox index.",
+    "JobStore.mark_dispatched": "Update send metadata without overwriting processing status; a fast worker may already have completed the job.",
+    "JobStore.claim": "Use an atomic conditional update to acquire a fresh owner token/lease and increment attempts only for eligible work.",
+    "JobStore._owned_update": "Require RUNNING, the matching owner token and an unexpired lease. Convert ownership-condition failure into LeaseLost.",
+    "JobStore.renew": "Extend a currently owned lease; it cannot revive an attempt that already lost ownership.",
+    "JobStore.checkpoint": "Persist a nonempty bounded draft once under the active owner. Recovery can reuse it after upload failure.",
+    "JobStore.fail": "Record a bounded failure/retry transition and remove active ownership fields without leaking the exception message's data.",
+    "JobStore.exhaust": "Retire an expired final attempt without giving it another model generation.",
+    "JobStore.complete": "Transactionally publish job success and the case's report pointer while checking ownership and identities. S3 upload remains outside the transaction.",
+    "get_job": "Provide the original replay script a compatibility read through the current JobStore."
+  },
+  "app/worker.py": {
+    "WorkerSettings.__post_init__": "Reject invalid timing/retry relationships before polling. The defaults separate heartbeat, queue visibility and database lease.",
+    "parse_job": "Parse bounded identifier shapes, schema version and UUID from untrusted queue JSON. Syntax validation is followed by stored-case authorisation in process.",
+    "generate_with_strands": "Lazily import the platform generator, so worker tests/imports do not initialise a model until genuine generation is requested.",
+    "Heartbeat.__init__": "Prepare the owned job/receipt, stop/lost events and renewal thread.",
+    "Heartbeat.run": "Renew database lease and queue visibility; flag uncertain ownership on an exception rather than publishing optimistically.",
+    "Heartbeat.ensure_owned": "Abort publication/checkpoint work after heartbeat ownership has become uncertain.",
+    "Heartbeat.__enter__": "Start renewal when entering the worker's context-manager block.",
+    "Heartbeat.__exit__": "Stop and join the renewal thread even when processing exits through an exception.",
+    "InvestigationWorker.__init__": "Accept swappable generation, upload, store, settings and SQS clients; this is what enables controlled failure tests.",
+    "InvestigationWorker.acknowledge": "Delete the current message receipt only after the intended handling outcome permits it.",
+    "InvestigationWorker.process": "Validate stored scope, skip completed duplicates, claim ownership, resume/generate/checkpoint, upload, commit, then acknowledge. Error paths preserve bounded recovery and avoid undoing already committed success.",
+    "InvestigationWorker.poll_once": "Long-poll one message, distinguish empty polls, and contain handling errors so messages can redeliver or reach the DLQ."
+  },
+  "app/services/report_store.py": {
+    "upload_report": "Validate identity/content, render structured output, upload Markdown and optional JSON, and return references without publishing a case pointer. Retries reuse stable job-derived IDs.",
+    "save_report": "Connect upload to a conditional case update for the original standalone CLI path. The worker uses the stronger fenced transaction instead."
+  },
+  "app/services/reviews.py": {
+    "ReviewService.__init__": "Use the already scoped investigation service and configured audit table.",
+    "ReviewService.record": "Require a completed draft and expected review version, then update review metadata and append an audit event in one transaction.",
+    "ReviewService.feedback": "Authorise the job and append an independently identified feedback event.",
+    "ReviewService.history": "Authorise the job and paginate its audit query, returning deserialised events rather than only the first page."
+  },
+  "app/services/pdf_report.py": {
+    "render_pdf": "Escape source text, lay out a preliminary draft in memory, apply a review-state heading and footer, and return PDF bytes without external resource loading.",
+    "render_pdf.footer": "Draw the synthetic-data/human-review label and current PDF page number on each rendered page."
+  },
+  "app/main.py": {
+    "get_service": "Authenticate and produce a principal-scoped service view while reusing underlying clients/store.",
+    "create_app": "Construct routes, exception mappings, lifecycle management and injectable service state; returning the app enables isolated API tests.",
+    "create_app.lifespan": "Start dispatch recovery at startup and stop it in finally during shutdown.",
+    "create_app.case_not_found": "Map absent or unauthorised cases to 404 without exposing another merchant's identity.",
+    "create_app.job_not_found": "Map absent or unauthorised jobs to the same not-found response.",
+    "create_app.idempotency_conflict": "Return 409 when a submission key is reused with conflicting request data.",
+    "create_app.report_not_ready": "Return 409 with processing status instead of serving an unfinished report.",
+    "create_app.backend_unavailable": "Return 503 and a retry hint for storage/client failures, logging exception type rather than credentials or evidence.",
+    "create_app.health": "Return process liveness only. A 200 here does not prove dependent services or the model work.",
+    "create_app.submit_investigation": "Validate request/header through FastAPI, invoke durable submission and return 202 with status/report URLs and Location.",
+    "create_app.investigation_status": "Expose public job state and report availability while keeping ownership/checkpoints internal.",
+    "create_app.investigation_report": "Read saved Markdown with no-store and original-draft headers; reading does not generate again.",
+    "create_app.report_pdf": "Render saved content as a downloadable PDF with current review state, without another model call.",
+    "create_app.structured_draft": "Require a completed job with a scoped JSON object key and return its envelope plus current review metadata.",
+    "create_app.review": "Require reviewer role and map optimistic version/transaction conflicts to 409.",
+    "create_app.feedback": "Pass validated rating/comment to the scoped audit service.",
+    "create_app.audit": "Return the authorised job's paginated review/feedback history."
+  },
+  "scripts/build_architecture.py": {
+    "source_entry": "Parse source without importing the application and extract top-level functions/class members and their source spans.",
+    "main": "Build the historical offline HTML architecture snapshot from source and a template, excluding environment files. Rebuilding it changes that snapshot."
+  },
+  "scripts/check_evidence.py": {"main": "Run the original two evidence tools directly and print their synthetic outputs without invoking the model."},
+  "scripts/configure_learning.py": {"main": "Prompt invisibly for Gemini credentials, generate random local service secrets, and exclusively create a mode-0600 server env file. Existing files are preserved; no secrets are printed."},
+  "scripts/dispatch_jobs.py": {"main": "Choose a single pending-dispatch recovery pass or a managed recovery loop. It sends queued intent but does not itself run a model."},
+  "scripts/evaluate.py": {"main": "Run four explicit deterministic baseline scenarios and write results/PDFs; this is zero-inference evaluation, not LLM accuracy."},
+  "scripts/evaluate_models.py": {"main": "Require --live, then compare single and specialist generation while recording usage/duration. This can consume real provider quota."},
+  "scripts/ingest_policies.py": {"main": "Start an explicitly identified Bedrock KB data-source ingestion job. This optional AWS operation was not executed in the learning deployment."},
+  "scripts/investigation_worker.py": {"main": "Configure logging and repeatedly poll the worker; unbuffered startup feedback makes waiting distinguishable from failure."},
+  "scripts/migrate_postgres.py": {"main": "Apply the schema, upsert fixture projections and create/grant a SELECT-only reader using owner credentials. It does not automatically rotate an existing reader's password."},
+  "scripts/read_report.py": {"main": "Read the original local demo case's latest report pointer and content without inference; its hardcoded table means it is not the later cloud job-specific API."},
+  "scripts/receive_demo_job.py": {"main": "Receive one local demo message, validate/print it, then acknowledge inspection without generation. Malformed input is left for redelivery."},
+  "scripts/replay_job.py": {"main": "Validate an existing succeeded original-demo job and send its same logical ID again to exercise worker duplicate protection."},
+  "scripts/seed_aws_learning.py": {"main": "Require explicit writes and exact cloud destinations, check preexisting resources and conditionally seed only cases/delivery documents. Infrastructure stays Terraform's responsibility."},
+  "scripts/seed_platform.py": {
+    "ensure_table": "Create a local emulator table if absent and wait for readiness; preserve an existing table instead of resetting it.",
+    "main": "Prepare local tables/queues/bucket and seed scenarios additively. It creates infrastructure and therefore is deliberately not the cloud application seed."
+  },
+  "scripts/setup_worker.py": {"main": "Prepare the local job table, DLQ and source redrive/visibility settings. The learning Terraform root performs corresponding cloud provisioning."},
+  "scripts/submit_investigation.py": {"main": "Submit CB-1001 through the durable service, print acceptance/dispatch state and explicitly warn that accepted does not mean processed."}
+}

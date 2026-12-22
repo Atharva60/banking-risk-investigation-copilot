@@ -1,0 +1,23 @@
+services:
+  api:
+    build: .
+    ports: ["127.0.0.1:8000:8000"]
+    env_file: .env
+    environment:
+      ENVIRONMENT: local
+      AWS_ENDPOINT_URL: http://localstack:4566
+    depends_on:
+      localstack: {condition: service_healthy}
+  worker:
+    build: .
+    command: ["python", "-u", "-m", "scripts.investigation_worker"]
+    env_file: .env
+    environment:
+      ENVIRONMENT: local
+      AWS_ENDPOINT_URL: http://localstack:4566
+      EVIDENCE_TRANSPORT: mcp
+      EVIDENCE_BACKEND: postgres
+      DATABASE_URL: postgresql://risk_reader:local-reader-only@postgres:5432/risk
+    depends_on:
+      postgres: {condition: service_healthy}
+      localstack: {condition: service_healthy}

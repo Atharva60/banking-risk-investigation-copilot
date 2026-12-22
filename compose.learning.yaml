@@ -1,0 +1,86 @@
+x-app: &app
+  image: banking-risk:learning
+  build: .
+  restart: unless-stopped
+
+x-aws-environment: &aws-environment
+  ENVIRONMENT: aws
+  AWS_REGION: us-east-1
+  AWS_DEFAULT_REGION: us-east-1
+  ALLOW_ANONYMOUS_DEMO: "false"
+  CASE_TABLE: ${CASE_TABLE:?Set CASE_TABLE}
+  JOB_TABLE: ${JOB_TABLE:?Set JOB_TABLE}
+  AUDIT_TABLE: ${AUDIT_TABLE:?Set AUDIT_TABLE}
+  REPORT_BUCKET: ${REPORT_BUCKET:?Set REPORT_BUCKET}
+  QUEUE_URL: ${QUEUE_URL:?Set QUEUE_URL}
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: risk
+      POSTGRES_USER: risk_admin
+      POSTGRES_PASSWORD: ${PG_ADMIN_PASSWORD:?Set PG_ADMIN_PASSWORD}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U risk_admin -d risk"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  migrate:
+    image: banking-risk:learning
+    build: .
+    profiles: ["setup"]
+    restart: "no"
+    command: ["python", "-m", "scripts.migrate_postgres"]
+    environment:
+      ENVIRONMENT: aws
+      DATABASE_ADMIN_URL: "postgresql://risk_admin:${PG_ADMIN_PASSWORD:?Set PG_ADMIN_PASSWORD}@postgres:5432/risk?sslmode=disable"
+      PG_READER_PASSWORD: ${PG_READER_PASSWORD:?Set PG_READER_PASSWORD}
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *app
+    ports:
+      - "127.0.0.1:8000:8000"
+    environment:
+      <<: *aws-environment
+      API_TOKENS_JSON: ${API_TOKENS_JSON:?Set API_TOKENS_JSON}
+
+  worker:
+    <<: *app
+    command: ["python", "-u", "-m", "scripts.investigation_worker"]
+    environment:
+      <<: *aws-environment
+      EVIDENCE_BACKEND: postgres
+      EVIDENCE_TRANSPORT: mcp
+      POLICY_BACKEND: local
+      MODEL_PROVIDER: gemini
+      GEMINI_MODEL_ID: gemini-3.5-flash-lite
+      GEMINI_API_KEY: ${GEMINI_API_KEY:?Set GEMINI_API_KEY}
+      DB_HOST: postgres
+      DB_PORT: "5432"
+      DB_NAME: risk
+      DB_USER: risk_reader
+      DB_PASSWORD: ${PG_READER_PASSWORD:?Set PG_READER_PASSWORD}
+      DB_SSLMODE: disable
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  seed:
+    image: banking-risk:learning
+    build: .
+    profiles: ["setup"]
+    restart: "no"
+    command: ["python", "-m", "scripts.seed_aws_learning", "--write"]
+    environment:
+      <<: *aws-environment
+
+volumes:
+  postgres_data:

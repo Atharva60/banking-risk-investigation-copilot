@@ -1,0 +1,13 @@
+output "api_dns" { value = aws_lb.app.dns_name }
+output "ecr_repository" { value = aws_ecr_repository.app.repository_url }
+output "database_host" { value = aws_db_instance.db.address }
+output "database_admin_secret_arn" { value = aws_db_instance.db.master_user_secret[0].secret_arn }
+output "database_reader_secret_arn" { value = aws_secretsmanager_secret.reader.arn }
+output "api_token_secret_arn" { value = aws_secretsmanager_secret.api.arn }
+output "case_table" { value = aws_dynamodb_table.app["cases"].name }
+output "job_table" { value = aws_dynamodb_table.app["jobs"].name }
+output "audit_table" { value = aws_dynamodb_table.app["audit"].name }
+output "report_bucket" { value = aws_s3_bucket.reports.id }
+output "queue_url" { value = aws_sqs_queue.jobs.url }
+output "queue_name" { value = aws_sqs_queue.jobs.name }
+output "dlq_name" { value = aws_sqs_queue.dlq.name }

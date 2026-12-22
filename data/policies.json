@@ -1,0 +1,5 @@
+[
+ {"id":"DEMO-POL-001","version":"1.0","section":"Evidence completeness","fictional":true,"text":"For this fictional portfolio exercise, retrieve transaction, order, refund, delivery, and communications evidence. A delivered flag or signature-available flag alone is insufficient. Missing information must be disclosed."},
+ {"id":"DEMO-POL-002","version":"1.0","section":"Refunds and contradictions","fictional":true,"text":"For this fictional exercise, do not recommend contesting an already fully refunded transaction. Address mismatches and contradictory customer statements require analyst review. These are demonstration rules, not card scheme rules."},
+ {"id":"DEMO-POL-003","version":"1.0","section":"Human review and routing","fictional":true,"text":"All drafts require human approval. Do not invent scheme deadlines. Record a deadline only when supplied by a verified case source. Route any Section 75 assessment separately rather than treating it as a chargeback rule."}
+]

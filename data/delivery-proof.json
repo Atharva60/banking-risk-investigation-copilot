@@ -1,0 +1,10 @@
+{
+  "case_id": "CB-1001",
+  "merchant_id": "MERCHANT-001",
+  "order_id": "ORDER-1001",
+  "tracking_reference": "SYNTHETIC-TRACK-1001",
+  "delivery_status": "delivered",
+  "delivered_at": "2026-12-10T14:30:00Z",
+  "signature_available": true,
+  "synthetic": true
+}

@@ -1,0 +1,45 @@
+name: Validate banking risk service
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: python -m compileall -q app scripts tests
+      - run: python -m unittest discover -v
+      - run: python -m pip check
+      - run: docker build -t banking-risk:ci .
+  localstack:
+    if: vars.LOCALSTACK_CI_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    env:
+      LOCALSTACK_AUTH_TOKEN: ${{ secrets.LOCALSTACK_AUTH_TOKEN }}
+      DATABASE_URL: postgresql://risk_reader:local-reader-only@localhost:55432/risk
+      DATABASE_ADMIN_URL: postgresql://risk_admin:local-development-only@localhost:55432/risk
+      PG_READER_PASSWORD: local-reader-only
+      RUN_POSTGRES_TESTS: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r requirements-dev.txt
+      - run: docker compose up -d --wait
+      - run: python -m scripts.migrate_postgres
+      - run: RUN_LOCALSTACK_TESTS=1 python -m unittest discover -v
+      - if: always()
+        run: docker compose down -v
+  terraform:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - run: terraform -chdir=infrastructure/terraform fmt -check
+      - run: terraform -chdir=infrastructure/terraform init -backend=false
+      - run: terraform -chdir=infrastructure/terraform validate
