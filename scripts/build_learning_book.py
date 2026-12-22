@@ -24,7 +24,6 @@ BOOK = ROOT / 'output/book'
 PDF = ROOT / 'output/pdf/from_case_number_to_ai_report.pdf'
 MANUSCRIPT = ROOT / 'docs/book/manuscript.md'
 NOTES = ROOT / 'docs/book/function_notes.json'
-ACCOUNT = '306253146166'
 
 RESOURCE_NOTES = {
     'aws_instance': 'A real virtual computer. Without it this learning deployment has no host for Docker; while running it incurs compute usage.',
@@ -71,8 +70,8 @@ RESOURCE_NOTES = {
 
 def sanitise(text):
     """Redact personal/account-specific values; never read private env files."""
-    text = text.replace(ACCOUNT, '<ACCOUNT_ID>')
-    text = text.replace('/Users/atharva', '/Users/learner')
+    text = re.sub(r'(?<!\d)\d{12}(?!\d)', '<ACCOUNT_ID>', text)
+    text = text.replace(str(Path.home()), '/Users/learner')
     text = re.sub(r'\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b', '<EMAIL>', text)
     text = re.sub(r'AIza[A-Za-z0-9_-]{20,}', '<REDACTED_API_KEY>', text)
     text = re.sub(r'\b(?:AKIA|ASIA)[A-Z0-9]{16}\b', '<REDACTED_ACCESS_KEY>', text)
@@ -538,7 +537,7 @@ def build_companions(pages, sources, evidence):
     attachment_ids = ['51209770-802b-4c26-87df-287ad19873ca', '836975d1-d25f-4ba7-b954-5f42c1d01069', '30a1134a-2e0e-4e8d-a50f-41df4a63dfa6', 'bbc7d5f9-c85c-4708-92a2-5519c291ac12', '0a470b50-0e5d-4685-b5b2-a2ab99db5e1e']
     attachments = []
     for aid in attachment_ids:
-        path = Path('/Users/atharva/.codex/attachments') / aid / 'Pasted text.txt'
+        path = Path.home() / '.codex/attachments' / aid / 'Pasted text.txt'
         if path.exists():
             raw = path.read_text()
             desc = ('Original project discussion' if aid.startswith('512') else 'LocalStack health/container evidence' if aid.startswith('836') else 'Gemini model error trace' if aid.startswith('30a') else 'Terraform proposed deployment plan')

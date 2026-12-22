@@ -217,7 +217,7 @@ Earlier development records report 39 checks across runs; these are historical r
 
 The learning server had no inbound SSH/API firewall rules. Systems Manager forwarded Mac port `8001` to the server's loopback API port `8000`. A two-hour shutdown timer provided a backup; teardown removed the deployment rather than leaving a stopped server's disk behind.
 
-**Review before reuse:** learning variables and setup scripts contain account-specific identifiers and destination checks. Replace them deliberately, supply reviewed IAM permissions, inspect a fresh plan, and estimate costs before applying. Never reuse someone else's state or saved plans.
+**Review before reuse:** supply your own existing VPC and public subnet through Terraform variables, create the reviewed IAM boundary in your account, inspect a fresh plan, and estimate costs before applying. The server helper resolves its account ID through STS and writes it into private configuration; Compose forwards it to the guarded seed script. Never reuse someone else's state or saved plans. The 100-page manuscript describes the historical deployment snapshot before this portability update.
 
 AWS compute, public IPv4 addresses, disks, storage requests, and model usage may incur charges. Budget alerts and shutdown timers are not hard spending caps.
 

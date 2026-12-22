@@ -9,11 +9,11 @@ variable "region" {
 }
 
 variable "vpc_id" {
-  type    = string
-  default = "vpc-052b61337cf0ab211"
+  type        = string
+  description = "Existing VPC ID in your AWS account."
 }
 
 variable "subnet_id" {
-  type    = string
-  default = "subnet-03ee261c09b120716"
+  type        = string
+  description = "Existing public subnet ID in the selected VPC."
 }

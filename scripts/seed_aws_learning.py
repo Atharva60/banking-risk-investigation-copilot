@@ -2,6 +2,7 @@
 
 import argparse
 import json
+import re
 
 from botocore.exceptions import ClientError
 
@@ -32,9 +33,10 @@ def main():
     if table_name != "banking-risk-learning-cases":
         raise SystemExit("Unexpected CASE_TABLE; refusing to write.")
 
-    expected_bucket = (
-        "banking-risk-learning-306253146166-us-east-1-evidence"
-    )
+    account_id = setting("AWS_ACCOUNT_ID", "")
+    if not re.fullmatch(r"\d{12}", account_id):
+        raise SystemExit("A valid AWS_ACCOUNT_ID is required; refusing to write.")
+    expected_bucket = f"banking-risk-learning-{account_id}-us-east-1-evidence"
     if bucket_name != expected_bucket:
         raise SystemExit("Unexpected REPORT_BUCKET; refusing to write.")
 

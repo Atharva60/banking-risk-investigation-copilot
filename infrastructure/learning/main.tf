@@ -1,7 +1,7 @@
 # Allow EC2 servers to assume this role.
 resource "aws_iam_role" "server" {
-  name = "${var.name}-server"
-  permissions_boundary = "arn:aws:iam::306253146166:policy/banking-risk-learning-boundary"
+  name                 = "${var.name}-server"
+  permissions_boundary = "arn:aws:iam::${data.aws_caller_identity.current.account_id}:policy/banking-risk-learning-boundary"
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [{

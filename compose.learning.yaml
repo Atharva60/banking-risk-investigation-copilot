@@ -7,6 +7,7 @@ x-aws-environment: &aws-environment
   ENVIRONMENT: aws
   AWS_REGION: us-east-1
   AWS_DEFAULT_REGION: us-east-1
+  AWS_ACCOUNT_ID: ${AWS_ACCOUNT_ID:?Set AWS_ACCOUNT_ID}
   ALLOW_ANONYMOUS_DEMO: "false"
   CASE_TABLE: ${CASE_TABLE:?Set CASE_TABLE}
   JOB_TABLE: ${JOB_TABLE:?Set JOB_TABLE}
